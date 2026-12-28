@@ -921,6 +921,8 @@ html{overflow-x:clip}
 .rest li,.rest li:first-child{border-bottom:1px solid var(--line)!important}.rest li:last-child{border-bottom:0!important}
 .wk button{border-radius:0!important;border:1.5px solid #c9a24a!important;background:#fffdf6!important;color:var(--ink)!important;min-height:38px}.wk button.o{background:#dfe9da!important}.wk button.c{opacity:.55;text-decoration:line-through}.wk button[aria-pressed=true]{background:var(--pk)!important;color:#fff!important;opacity:1}
 .crow{padding:7px 12px!important}.crow .chead{min-height:42px}#keydel{background:none!important}
+.stop .pill.hrs,.pill.hrs{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Ccircle cx='21' cy='21' r='19' fill='%23fffdf6' stroke='%23b98a2e' stroke-width='4'/%3E%3Cg fill='%23221a4a'%3E%3Ccircle cx='21' cy='8.500' r='2'/%3E%3Ccircle cx='33.500' cy='21' r='2'/%3E%3Ccircle cx='21' cy='33.500' r='2'/%3E%3Ccircle cx='8.500' cy='21' r='2'/%3E%3C/g%3E%3Cpath d='M21 21V11.500M21 21l7 4.500' stroke='%23221a4a' stroke-width='3.200' stroke-linecap='round'/%3E%3Ccircle cx='21' cy='21' r='2.600' fill='%23a3162e'/%3E%3C/svg%3E")!important}
+.when .pill.cost{height:46px!important;margin:-22px -7px -8px auto!important}
 /*THEME:END*/
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="worn" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -4 3.35"/><feComposite in="SourceGraphic" operator="in"/></filter></svg>
@@ -1157,12 +1159,12 @@ function showLive(r,host,di,v){var old=host.querySelector('.live');if(old)old.re
   if(line)t.appendChild(el('div','cr','These are ordinary weekly hours, so holiday changes may not show.'));
   if(v.addr)t.appendChild(el('div','cr',v.addr));
   bx.appendChild(t);host.appendChild(bx)}
-var PICK={},ADR=null;
+var PICK={'Brigade du Tigre':6,'Abri Soba':4,'Buddy Buddy':2,'Musée des Arts Décoratifs':6},ADR=null;
 function adrOf(n){if(!ADR){ADR={};D.guide.forEach(function(g){if(g.c!=='pho'&&g.map)ADR[g.n]=g.map});D.days.forEach(function(d){d.rows.forEach(function(r){if(r.map&&!ADR[r.n]&&r.c!=='pho')ADR[r.n]=r.map})});Object.keys(ADR).forEach(function(k){var m=/query=([^&]+)/.exec(ADR[k]);ADR[k]=m?decodeURIComponent(m[1].replace(/\+/g,' ')):''})}return ADR[n]||n.split(' (')[0]+', Paris'}
-function placeData(n,ll){var c=PL[n];if(c&&c.v===3&&Date.now()-c.at<12*36e5)return Promise.resolve(c);
+function placeData(n,ll){var c=PL[n];if(c&&c.v===4&&Date.now()-c.at<12*36e5)return Promise.resolve(c);
   if(!GM||!window.google)return Promise.reject(new Error('nomap'));
   return google.maps.importLibrary('places').then(function(lib){return lib.Place.searchByText({textQuery:adrOf(n),fields:['displayName','regularOpeningHours','businessStatus','rating','userRatingCount','photos','formattedAddress'],locationBias:{lat:ll[0],lng:ll[1]},maxResultCount:1})})
-  .then(function(res){var p=res.places&&res.places[0];if(!p)throw new Error('none');var ph=p.photos&&(p.photos[PICK[n]||0]||p.photos[0]),v={v:3,at:Date.now(),status:p.businessStatus||'',rating:p.rating||0,n:p.userRatingCount||0,addr:p.formattedAddress||'',hours:p.regularOpeningHours?p.regularOpeningHours.weekdayDescriptions:null,photo:ph?ph.getURI({maxHeight:520,maxWidth:900}):'',credit:ph&&ph.authorAttributions&&ph.authorAttributions[0]?ph.authorAttributions[0].displayName:''};
+  .then(function(res){var p=res.places&&res.places[0];if(!p)throw new Error('none');var ph=p.photos&&(p.photos[PICK[n]||0]||p.photos[0]),v={v:4,at:Date.now(),status:p.businessStatus||'',rating:p.rating||0,n:p.userRatingCount||0,addr:p.formattedAddress||'',hours:p.regularOpeningHours?p.regularOpeningHours.weekdayDescriptions:null,photo:ph?ph.getURI({maxHeight:520,maxWidth:900}):'',credit:ph&&ph.authorAttributions&&ph.authorAttributions[0]?ph.authorAttributions[0].displayName:''};
     PL[n]=v;save('par-places',PL);return v})}
 function seen(e,f){if(!GM||!window.IntersectionObserver)return;var io=new IntersectionObserver(function(en){if(en[0].isIntersecting){io.disconnect();f()}},{rootMargin:'250px'});io.observe(e)}
 function phSlot(host,cat,before,r){var f=el('figure','ph wait');f.innerHTML=art(cat,r);f.setAttribute('aria-hidden','true');host.insertBefore(f,before||host.firstChild);return f}
