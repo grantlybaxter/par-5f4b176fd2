@@ -248,9 +248,28 @@ body{padding:0 0 60px 232px}.bnav{display:none}.mast{display:none}
 @media(max-width:350px){.mast .word{font-size:34px}.dayhead h2{font-size:29px}.hero .in{padding:40px 24px 36px}.hero h2{font-size:30px}.bd{grid-template-columns:minmax(0,1fr) 88px}.stop{grid-template-columns:56px minmax(0,1fr)}.stn{font-size:20px}.scale b{font-size:22px}.scale small{font-size:14px}}
 @media(min-width:1000px){.stop:not(.open) .bd{grid-template-rows:auto auto auto 1fr}.stop:not(.open) .bd>.meta{grid-column:1;grid-row:4;align-self:start}}
 .ph.wait.obj{background:var(--green);box-shadow:inset 0 0 0 1px #35594c,inset 0 0 0 5px #203c33,inset 0 0 0 6px #14271f,inset 0 0 0 7px #35594c;align-items:center;justify-content:center}.ph.wait.obj img{width:62%;height:62%;object-fit:contain;opacity:.95}
+
+/* phone: a title bar that opens a contents page, no bar along the bottom */
+@media(max-width:999px){
+body{padding-bottom:calc(28px + env(safe-area-inset-bottom))}body.menu{overflow:hidden}
+.mast{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:calc(7px + env(safe-area-inset-top)) 18px 7px;background:var(--paper);border-bottom:3px double var(--ink);text-align:left}
+.mast .word{font-size:27px;letter-spacing:.24em;margin-right:-.24em}.mast #mini{justify-self:end;font-size:16px;color:var(--red);text-align:right;line-height:1.1}
+#menu{justify-self:start;display:flex;align-items:center;gap:9px;min-height:44px;font-variant-caps:all-small-caps;letter-spacing:.06em;font-size:18px;white-space:nowrap}
+#menu img{width:42px;height:42px;object-fit:contain;padding:8px;background:var(--green);box-shadow:inset 0 0 0 1px #35594c,inset 0 0 0 3px #203c33,inset 0 0 0 4px #14271f,inset 0 0 0 5px #35594c}
+#menu span{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:1px;text-underline-offset:5px}
+.scale{top:calc(61px + env(safe-area-inset-top));padding-top:9px}.stop{scroll-margin-top:152px}
+.pg{padding-top:18px}.era{margin-top:6px}
+.bnav{inset:0;z-index:90;visibility:hidden;opacity:0;transition:opacity .2s,visibility .2s;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto repeat(4,minmax(0,1fr)) auto;gap:10px;overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(14px + env(safe-area-inset-bottom));background:var(--green);box-shadow:none;border:0}
+.menu .bnav{visibility:visible;opacity:1}
+.ct{grid-column:1/-1;text-align:center;color:#fdfcf8;padding-bottom:6px}.ct .word{display:block;font:400 42px/1 var(--d);letter-spacing:.34em;margin-right:-.34em;text-transform:uppercase}.ct p{font-style:italic;color:#e7d6a6;margin-top:8px}
+.bnav [data-view]{height:auto;min-height:92px;padding:12px 8px 13px;justify-content:center;gap:8px}.bnav i{height:auto;flex:1;min-height:0}.bnav img{height:100%;max-height:76px;max-width:110px}.bnav [data-view] span{font:400 21px/1.1 var(--d);font-variant-caps:normal;letter-spacing:.01em}
+#shut{grid-column:1/-1;height:44px;border:0;box-shadow:none;color:#fdfcf8;font-variant-caps:all-small-caps;letter-spacing:.1em;font-size:20px;display:block;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;padding:0}
+}
+@media(min-width:1000px){#shut,.ct{display:none}}
+@media(max-width:350px){.mast .word{font-size:22px;letter-spacing:.16em}.mast{padding-left:14px;padding-right:14px}}
 </style><script src="pics.js"></script></head><body>
 <div class="side" role="navigation" aria-label="Sections"><span class="word">Paris</span><p>5–11 January 2027</p><button type="button" data-view="today" aria-selected="true"><img alt="" src="w-clock.webp"><span>Today</span></button><button type="button" data-view="plan" aria-selected="false"><img alt="" src="w-sedan.webp"><span>Days</span></button><button type="button" data-view="trip" aria-selected="false"><img alt="" src="w-globe.webp"><span>Map</span></button><button type="button" data-view="guide" aria-selected="false"><img alt="" src="w-operaglass.webp"><span>Guide</span></button><button type="button" data-view="book" aria-selected="false"><img alt="" src="w-inkstand.webp"><span>To book</span></button><button type="button" data-view="passport" aria-selected="false"><img alt="" src="w-seal.webp"><span>Passport</span></button><button type="button" data-view="cost" aria-selected="false"><img alt="" src="w-louis.webp"><span>Costs</span></button><button type="button" data-view="more" aria-selected="false"><img alt="" src="w-key.webp"><span>More</span></button></div>
-<header class="mast"><span class="word">Paris</span><p>5–11 January 2027 <i id="mini"></i></p></header>
+<header class="mast"><button type="button" id="menu" aria-expanded="false" aria-controls="contents"><img id="curi" alt="" src="w-clock.webp"><span>Menu</span></button><span class="word">Paris</span><i id="mini"></i></header>
 <div class="wrap">
 <div class="sum"><span id="cdl"></span><span id="cd"></span></div>
 <section id="v-today"><div id="today"></div></section>
@@ -301,7 +320,7 @@ body{padding:0 0 60px 232px}.bnav{display:none}.mast{display:none}
 
 </div>
 </div>
-<div class="bnav" role="navigation" aria-label="Sections"><button type="button" data-view="today" aria-selected="true"><i><img alt="" src="w-clock.webp"></i><span>Today</span></button><button type="button" data-view="plan" aria-selected="false"><i><img alt="" src="w-sedan.webp"></i><span>Days</span></button><button type="button" data-view="trip" aria-selected="false"><i><img alt="" src="w-globe.webp"></i><span>Map</span></button><button type="button" data-view="guide" aria-selected="false"><i><img alt="" src="w-operaglass.webp"></i><span>Guide</span></button><button type="button" data-view="book" aria-selected="false"><i><img alt="" src="w-inkstand.webp"></i><span>To book</span></button><button type="button" data-view="passport" aria-selected="false"><i><img alt="" src="w-seal.webp"></i><span>Passport</span></button><button type="button" data-view="cost" aria-selected="false"><i><img alt="" src="w-louis.webp"></i><span>Costs</span></button><button type="button" data-view="more" aria-selected="false"><i><img alt="" src="w-key.webp"></i><span>More</span></button></div>
+<div class="bnav" id="contents" role="navigation" aria-label="Contents"><div class="ct"><span class="word">Paris</span><p>5–11 January 2027</p></div><button type="button" data-view="today" aria-selected="true"><i><img alt="" src="w-clock.webp"></i><span>Today</span></button><button type="button" data-view="plan" aria-selected="false"><i><img alt="" src="w-sedan.webp"></i><span>Days</span></button><button type="button" data-view="trip" aria-selected="false"><i><img alt="" src="w-globe.webp"></i><span>Map</span></button><button type="button" data-view="guide" aria-selected="false"><i><img alt="" src="w-operaglass.webp"></i><span>Guide</span></button><button type="button" data-view="book" aria-selected="false"><i><img alt="" src="w-inkstand.webp"></i><span>To book</span></button><button type="button" data-view="passport" aria-selected="false"><i><img alt="" src="w-seal.webp"></i><span>Passport</span></button><button type="button" data-view="cost" aria-selected="false"><i><img alt="" src="w-louis.webp"></i><span>Costs</span></button><button type="button" data-view="more" aria-selected="false"><i><img alt="" src="w-key.webp"></i><span>More</span></button><button type="button" id="shut">Close</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="/ldn-4afb710eee/key.js" onerror="void 0"></script>
 <script>
@@ -430,7 +449,8 @@ function setEra(o){OLD=o&&!!window.L;save('par-era',OLD?{}:{now:1});$('oldmap').
 function eraMap(){if(OLD){if(!OLDMAP){mkOMap();OLDMAP=new OMap($('oldmap'))}return OLDMAP}if(!LIVEMAP)LIVEMAP=mkMap('tripmap');return LIVEMAP}
 
 function setView(v){if(document.startViewTransition&&S.view!==v&&D&&!matchMedia('(prefers-reduced-motion:reduce)').matches){var vt=document.startViewTransition(function(){setView0(v)});[vt.ready,vt.finished].forEach(function(p){p.catch(function(){})})}else setView0(v)}
-function setView0(v){S.view=v;['today','plan','trip','guide','book','passport','more','cost'].forEach(function(x){$('v-'+x).hidden=x!==v});window.scrollTo(0,0);if(v==='today')drawToday();if(v==='plan')centerDay();if(v==='plan'&&DAYMAP){DAYMAP.resize();DAYMAP.fit(FITPTS)}
+function menu(on){document.body.classList.toggle('menu',on);$('menu').setAttribute('aria-expanded',on)}
+function setView0(v){S.view=v;menu(false);var cb=document.querySelector('.bnav [data-view='+v+']');$('curi').src=cb.querySelector('img').getAttribute('src');['today','plan','trip','guide','book','passport','more','cost'].forEach(function(x){$('v-'+x).hidden=x!==v});window.scrollTo(0,0);if(v==='today')drawToday();if(v==='plan')centerDay();if(v==='plan'&&DAYMAP){DAYMAP.resize();DAYMAP.fit(FITPTS)}
   var hi=v;document.querySelectorAll('.side [data-view]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.view===v)});document.querySelectorAll('.bnav [data-view]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.view===hi)});
   var on=document.querySelector('.bnav [data-view='+v+']'),bn=on&&on.parentNode;if(on&&bn.scrollWidth>bn.clientWidth)bn.scrollTo({left:on.offsetLeft-(bn.clientWidth-on.offsetWidth)/2,behavior:'smooth'});if(v==='trip')drawTrip();if(v==='guide')drawGuide();if(v==='book')drawBook();if(v==='passport')drawPass();if(v==='cost')drawCost()}
 
@@ -771,7 +791,7 @@ $('mapbig').onclick=function(){if(PHONE()||$('routebox').classList.contains('fs'
 document.querySelectorAll('.era button').forEach(function(b){b.onclick=function(){setEra(b.dataset.era==='old');drawTrip()}});
 $('tripfs').onclick=function(){fsSet($('tripbox'),this,TRIPMAP,!$('tripbox').classList.contains('fs'),'Full screen')};
 $('triploc').onclick=function(){locate()};
-addEventListener('keydown',function(e){if(e.key==='Escape')fsOff()});
+addEventListener('keydown',function(e){if(e.key==='Escape'){fsOff();menu(false)}});$('menu').onclick=function(){menu(true)};$('shut').onclick=function(){menu(false)};
 $('maptr').onclick=function(){TRON=!TRON;this.textContent=TRON?'Transit on':'Transit off';this.setAttribute('aria-pressed',TRON);if(DAYMAP)DAYMAP.transit(TRON);if(TRIPMAP)TRIPMAP.transit(TRON)};
 $('maploc').onclick=function(){locate()};
 $('mapsat').onclick=$('tripsat').onclick=function(){SAT=!SAT;[$('mapsat'),$('tripsat')].forEach(function(b){b.textContent=SAT?'Street map':'Satellite';b.setAttribute('aria-pressed',SAT)});[DAYMAP,LIVEMAP].forEach(function(m){if(m)m.sat(SAT)});var cr=GM?'Map data © Google.':(SAT?'Imagery © Esri and its data providers.':'Map © OpenStreetMap contributors.');document.querySelectorAll('.mapsrc').forEach(function(e){e.textContent=cr})};
