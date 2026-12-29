@@ -597,10 +597,10 @@ function placeData(n,ll){var c=PL[n];if(c&&c.v===4&&Date.now()-c.at<12*36e5)retu
   return google.maps.importLibrary('places').then(function(lib){return lib.Place.searchByText({textQuery:adrOf(n),fields:['displayName','regularOpeningHours','businessStatus','rating','userRatingCount','photos','formattedAddress'],locationBias:{lat:ll[0],lng:ll[1]},maxResultCount:1})})
   .then(function(res){var p=res.places&&res.places[0];if(!p)throw new Error('none');var ph=p.photos&&(p.photos[PICK[n]||0]||p.photos[0]),v={v:4,at:Date.now(),status:p.businessStatus||'',rating:p.rating||0,n:p.userRatingCount||0,addr:p.formattedAddress||'',hours:p.regularOpeningHours?p.regularOpeningHours.weekdayDescriptions:null,photo:ph?ph.getURI({maxHeight:520,maxWidth:900}):'',credit:ph&&ph.authorAttributions&&ph.authorAttributions[0]?ph.authorAttributions[0].displayName:''};
     PL[n]=v;save('par-places',PL);return v})}
-function seen(e,f){if(!GM||!window.IntersectionObserver)return;var io=new IntersectionObserver(function(en){if(en[0].isIntersecting){io.disconnect();f()}},{rootMargin:'250px'});io.observe(e)}
+function seen(e,f){if(!window.IntersectionObserver)return;var io=new IntersectionObserver(function(en){if(en[0].isIntersecting){io.disconnect();f()}},{rootMargin:'250px'});io.observe(e)}
 function phSlot(host,cat,before,r){var f=el('figure','ph wait'),im=el('img'),q=r&&PLT.q[r.n];im.alt='';im.src=q&&!r.g?q[0]:'w-'+({caf:'teapot',eat:'tureen',mus:'potpourri',nit:'goblet',shp:'slipper',pho:'operaglass',plan:'sedan'}[cat]||'clock')+'.webp';if(!(q&&!r.g))f.classList.add('obj');f.appendChild(im);f.setAttribute('aria-hidden','true');host.insertBefore(f,before||host.firstChild);return f}
 function addPhoto(host,n,ll,before){if(!GM&&!(PL[n]&&PL[n].v===4&&Date.now()-PL[n].at<12*36e5)){phSlotOnce(host,before);PQ.push([host,n,ll,before]);return}var f=host.querySelector('.ph');if(!ll||(f&&!f.classList.contains('wait'))||(f&&f.dataset.go))return;if(!f)f=phSlot(host,'plan',before);f.dataset.go=1;
-  placeData(n,ll).then(function(v){if(!v.photo)return;var im=el('img');im.alt='Photo of '+n;im.decoding='async';im.onload=function(){f.textContent='';f.classList.remove('wait');f.removeAttribute('aria-hidden');f.appendChild(im);};im.src=v.photo}).catch(function(){delete f.dataset.go})}
+  placeData(n,ll).then(function(v){if(!v.photo)return;var im=el('img');im.alt='Photo of '+n;im.decoding='async';im.onload=function(){f.textContent='';f.classList.remove('wait');f.removeAttribute('aria-hidden');f.appendChild(im);};im.onerror=function(){if(f.dataset.re)return;f.dataset.re=1;delete PL[n];delete f.dataset.go;addPhoto(host,n,ll,before)};im.src=v.photo}).catch(function(){delete f.dataset.go})}
 function liveInfo(r,host,di,btn){
   if(!GM||!window.google){var o=host.querySelector('.live');if(o)o.remove();var x=el('div','live');x.style.display='block';x.textContent='Live info needs the Google map. Save a Google Maps key under Map settings first.';host.appendChild(x);return}
   if(btn)btn.textContent='Loading';
@@ -628,7 +628,7 @@ function mapNote(){var g=GM&&!paperOn();document.querySelectorAll('.mapsrc').for
 function wipe(id){var old=$(id),n=old.cloneNode(false);n.className='mapbox';n.removeAttribute('style');old.parentNode.replaceChild(n,old)}
 function remap(){mapNote();if(TB.paper){TB.paper.setAttribute('aria-pressed',PAPER);TB.paper.textContent=PAPER?'Google map':'No-signal map'}if(!D)return;
   [DAYMAP,LIVEMAP].forEach(function(M){if(M&&M.g&&M.map&&M.map.remove)try{M.map.remove()}catch(e){}});DAYMAP=null;LIVEMAP=null;if(!OLD)TRIPMAP=null;TFIT=null;wipe('map');wipe('tripmap');$('tripmap').hidden=OLD;
-  drawRoute(FITPTS);if(S.view==='trip'&&!OLD)drawTrip()}
+  if(LASTPTS)drawRoute(LASTPTS);if(S.view==='trip'&&!OLD)drawTrip()}
 addEventListener('offline',function(){if(GM)remap()});addEventListener('online',function(){if(GM)remap()});
 /* Live connections for a leg, from Transitous; the planned timetable is kept with the page for when there is no signal. */
 var TRIPS={},TMEM={},BASE='https://api.transitous.org/api/v5/plan?';
@@ -652,7 +652,7 @@ function tripBox(host,a,b,di,i,t){var at=T0+di*864e5+mins(t)*6e4,x=host._tr;if(x
 function liveBtn(host,lt,a,b,di,i,lk,leg){var m=/^(\d+) min walk/.exec(leg);if(!b.t||mins(b.t)==null||lk==='same'||(m&&+m[1]<10))return;var x=el('button','dir livet',lk==='walk'?'Ride instead':'Times');x.type='button';x.setAttribute('aria-expanded',false);x.onclick=function(){x.setAttribute('aria-expanded',tripBox(host,a,b,di,i,b.t))};lt.appendChild(x)}
 function heroLive(go,f,inn){var st=nowState();if(!st||!f.r.ll||!navigator.geolocation)return;var b=el('button','big','Times from here'),box=el('div','trips');b.type='button';b.onclick=function(){b.textContent='Finding position\u2026';navigator.geolocation.getCurrentPosition(function(p){b.textContent='Times from here';if(!box.parentNode)inn.appendChild(box);ask([p.coords.latitude.toFixed(5),p.coords.longitude.toFixed(5)],f.r.ll,Date.now(),false).then(function(v){tripRows(box,v,'Leaving now',false)}).catch(function(){box.textContent='';box.appendChild(el('p','trn','Times could not be loaded.'))})},function(){b.textContent='Position is off'},{enableHighAccuracy:true,timeout:12000,maximumAge:30000})};go.appendChild(b)}
 /* Google arrives after the page is drawn: fill in the photographs and swap the map. */
-var PQ=[];function gmHere(){var q=PQ;PQ=[];q.forEach(function(a){if(a[0].isConnected)addPhoto.apply(null,a)});if(!paperOn())remap();else mapNote()}
+var LASTPTS=null,PQ=[];function gmHere(){var q=PQ;PQ=[];q.forEach(function(a){if(a[0].isConnected)addPhoto.apply(null,a)});if(!paperOn())remap();else mapNote()}
 
 var GM=false,DAYMAP=null,TRIPMAP=null,RT=null,TRON=true,ME=null,MEACC=0,WATCH=null,TOFF={},TDAY=-1,TFIT=null,TMODE='day',TCAT={},NEAR=null;
 var DARK=[{elementType:'geometry',stylers:[{color:'#1d1028'}]},{elementType:'labels.text.fill',stylers:[{color:'#e6c8f2'}]},{elementType:'labels.text.stroke',stylers:[{color:'#1d1028'}]},{featureType:'road',elementType:'geometry',stylers:[{color:'#3a2148'}]},{featureType:'water',elementType:'geometry',stylers:[{color:'#0b2a6b'}]},{featureType:'transit.line',elementType:'geometry',stylers:[{color:'#ff00a8'}]},{featureType:'poi',elementType:'geometry',stylers:[{color:'#26143a'}]}];
@@ -722,10 +722,10 @@ function segLabel(s){return s.m==='walk'?'Walk':s.m==='bus'?'Bus '+s.n:s.m==='di
 function drawSegs(M,segs){(segs||[]).forEach(function(s){M.line(s.p,kindOf(s.m),function(){return iw(segLabel(s),s.t?'about '+s.t+' min':'',[])})})}
 function gdir(a,b,walk){return 'https://www.google.com/maps/dir/?api=1&origin='+a[0]+','+a[1]+'&destination='+b[0]+','+b[1]+'&travelmode='+(walk?'walking':'transit')}
 var FITPTS=[];
-function drawRoute(pts){if(!DAYMAP)DAYMAP=mkMap('map');var M=DAYMAP;if(!M){$('routenote').textContent='The map did not load.';return}
+function drawRoute(pts){LASTPTS=pts;if(!DAYMAP)DAYMAP=mkMap('map');var M=DAYMAP;if(!M){$('routenote').textContent='The map did not load.';return}
   M.clear();var d=D.days[S.day],u=[];pts.forEach(function(p){if(!u.some(function(q){return q.name===p.name}))u.push(p)});
   var segs=RT&&RT[d.k];if(segs&&segs.length)drawSegs(M,segs);else if(pts.length>1)M.line(pts.map(function(p){return p.ll}),'direct');
-  u.forEach(function(p){M.pin(p.ll,{photo:GM?p.name:null,cat:p.c,num:p.n,color:catOf(p.c).c,title:p.name,card:rowCard(d.rows[p.ri],d,p.n,[['Open this stop',function(){goStop({di:S.day,ri:p.ri})}],['Route from here',fromHere(p.ll)],['Google Maps',p.map]])})});
+  u.forEach(function(p){M.pin(p.ll,{photo:GM&&!paperOn()?p.name:null,cat:p.c,num:p.n,color:catOf(p.c).c,title:p.name,card:rowCard(d.rows[p.ri],d,p.n,[['Open this stop',function(){goStop({di:S.day,ri:p.ri})}],['Route from here',fromHere(p.ll)],['Google Maps',p.map]])})});
   var lg=$('legend'),cs={};lg.textContent='';u.forEach(function(p){cs[p.c]=1});Object.keys(cs).forEach(function(c){var s=el('span'),i=el('i');i.style.background=catOf(c).c;i.innerHTML=ico(c,11);s.appendChild(i);s.appendChild(document.createTextNode(catOf(c).n));lg.appendChild(s)});if(ME)M.me(ME,MEACC,false);
   var note='';
   var xs=u.map(function(p){return p.ll[0]}).sort(),ys=u.map(function(p){return p.ll[1]}).sort(),ma=xs[xs.length>>1],mb=ys[ys.length>>1];
@@ -749,7 +749,7 @@ function drawTrip(){var bs=$('beyond');bs.textContent='';TRIPMAP=eraMap();var M=
   D.guide.forEach(function(g){if(g.ll&&!names[g.n]&&TCAT[g.c])GRP.pins.push([g.ll,{extra:true,cat:g.c,color:CAT[g.c].c,title:g.n,card:{title:g.n,cat:g.c,color:CAT[g.c].c,kick:'From the guide \u00b7 '+CATS[g.c]+(g.s?' \u00b7 '+g.s:''),text:g.w,cost:g.cost,links:[['Route from here',fromHere(g.ll)],['Google Maps',g.map]].concat(g.u?[['Website',g.u]]:[])}}])});
   D.days.forEach(function(d,di){if(TDAY>=0&&TDAY!==di)return;if(TDAY>=0&&RT&&RT[d.k])drawSegs(M,RT[d.k]);var n=0,seen={};
     d.rows.forEach(function(r,ri){if(!r.map)return;n++;if(!r.ll||seen[r.n]||r.skip)return;seen[r.n]=1;var k=n;if(Math.abs(r.ll[0]-48.86)<.3)all.push(r.ll);
-      GRP.pins.push([r.ll,{photo:GM&&!(LIVEMAP&&LIVEMAP.g&&!OLD)&&TDAY>=0?r.n:null,cat:r.c,num:TDAY>=0?k:null,color:catOf(r.c).c,title:r.n,card:rowCard(r,d,TDAY>=0?k:0,[['Open this stop',function(){goStop({di:di,ri:ri})}],['Route from here',fromHere(r.ll)],['Google Maps',r.map]])}])})});
+      GRP.pins.push([r.ll,{photo:GM&&(OLD||!paperOn())&&TDAY>=0?r.n:null,cat:r.c,num:TDAY>=0?k:null,color:catOf(r.c).c,title:r.n,card:rowCard(r,d,TDAY>=0?k:0,[['Open this stop',function(){goStop({di:di,ri:ri})}],['Route from here',fromHere(r.ll)],['Google Maps',r.map]])}])})});
   if(OLD){var bx={};D.days.forEach(function(d,di){if(TDAY>=0&&TDAY!==di)return;d.rows.forEach(function(r){if(r.map&&r.ll&&!oin(r.ll))bx[r.n]=1})});bx=Object.keys(bx);if(bx.length)bs.textContent='Beyond the edge of the 1739 map: '+bx.join(', ')+'.'}if(!M.hooked){M.hooked=true;var gt;M.onZoom(function(){clearTimeout(gt);gt=setTimeout(groupPins,90)})}groupPins();
   if(ME)M.me(ME,MEACC,false);
   if(TFIT!==TDAY){TFIT=TDAY;var xs=all.map(function(q){return q[0]}).sort(function(a,b){return a-b}),ys=all.map(function(q){return q[1]}).sort(function(a,b){return a-b}),ma=xs[xs.length>>1],mb=ys[ys.length>>1];
